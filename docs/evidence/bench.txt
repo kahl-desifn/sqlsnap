@@ -1,0 +1,18 @@
+sqlsnap 0.1.0, release build, schema of 200 tables x 21 columns with one index
+each (1.7 MB database file). Wall clock around the whole process, so it
+includes process start and SQLite opening the file.
+
+machine:  Linux 7.3.4 x86_64 / 1 vCPU / Intel Xeon Platinum 8375C @ 2.90GHz
+fixture:  200 tables, 4200 columns, 200 indexes
+
+command                                  time
+sqlsnap dump                             11 ms
+sqlsnap diff (200 tables vs 200 tables)  19 ms
+sqlsnap migrate (prints 20 statements)   20 ms
+sqlsnap migrate --apply-to (20 stmts)    61 ms   (includes re-introspecting
+                                                  both sides to verify)
+
+Reading the numbers: almost all of this is fixed cost (process start plus two
+PRAGMA reads); 20 columns added across 200 tables is a rounding error on top.
+No optimisation was attempted, because nothing here is close to being a
+bottleneck and a change would have to clear a 5% real gain to be kept.

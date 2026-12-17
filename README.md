@@ -31,6 +31,21 @@ result still differs from the target, so "the migration worked" is a checked fac
 
 `--seed N` on `seed` makes the data reproducible: the same seed and schema give the same rows.
 
+## Performance
+
+Measured on one vCPU (Xeon Platinum 8375C) against a schema of 200 tables, 4200 columns and 200
+indexes, wall clock for the whole process:
+
+| Command | Time |
+| --- | --- |
+| `dump` | 11 ms |
+| `diff` (200 tables against 200 tables) | 19 ms |
+| `migrate` (20 statements printed) | 20 ms |
+| `migrate --apply-to` (20 statements applied, then verified) | 61 ms |
+
+Most of each number is fixed cost: process start and reading both schemas. The fixture and the
+method are in `docs/bench.txt`.
+
 ## How a migration is built
 
 ```mermaid

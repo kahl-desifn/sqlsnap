@@ -58,6 +58,17 @@ Values come from the column name and its declared type, never from the data: `em
 timestamp. The test suite asserts that a real address present in the source never appears in the
 output.
 
+## Roadmap
+
+- **Postgres introspection and migration.** The backlog item names SQLite and Postgres; only SQLite
+  ships in 0.1.0. This was built in an environment with the Postgres 14 client tools and no server
+  binary (`initdb`, `pg_ctl`, `postgres` are absent), so Postgres could not be written and verified
+  against a real instance. **Postgres support is therefore unverified and not implemented**, and no
+  code for it has been written rather than shipping something that was never run.
+- Foreign-key aware ordering for migrations and seeding.
+- Views, triggers and `CHECK` constraints in the diff.
+- Seeding a table that already holds rows (needs key offsetting or conflict handling).
+
 ## Limits
 
 - **SQLite only, so far.** Postgres introspection is the next step in this project; the schema model

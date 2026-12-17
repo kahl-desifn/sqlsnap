@@ -26,7 +26,7 @@ pub fn render(changes: &[Change], from: &Schema, to: &Schema) -> Vec<String> {
                 // that may hold rows; the same statement is valid in Postgres.
                 statements.push(format!(
                     "ALTER TABLE \"{table}\" ADD COLUMN {};",
-                    column_sql(column)
+                    column_sql(column, false)
                 ));
             }
             Change::DroppedColumn { table, .. } | Change::ChangedColumn { table, .. } => {
@@ -48,7 +48,16 @@ pub fn render(changes: &[Change], from: &Schema, to: &Schema) -> Vec<String> {
 /// The `CREATE TABLE` statement for `table`, without its indexes.
 #[must_use]
 pub fn create_table(table: &Table) -> String {
-    let columns: Vec<String> = table.columns.iter().map(column_sql).collect();
+    let key_count = table
+        .columns
+        .iter()
+        .filter(|column| column.pk_position.is_some())
+        .count();
+    let columns: Vec<String> = table
+        .columns
+        .iter()
+        .map(|column| column_sql(column, key_count == 1))
+        .collect();
     let mut body = columns.join(", ");
     let primary_key: Vec<&str> = {
         let mut keyed: Vec<(u32, &str)> = table
@@ -90,7 +99,7 @@ fn create_index(table: &str, index: &crate::model::Index) -> String {
     )
 }
 
-fn column_sql(column: &crate::model::Column) -> String {
+fn column_sql(column: &crate::model::Column, inline_primary_key: bool) -> String {
     let mut sql = format!("\"{}\" {}", column.name, column.ty);
     if column.not_null {
         sql.push_str(" NOT NULL");
@@ -98,7 +107,7 @@ fn column_sql(column: &crate::model::Column) -> String {
     if let Some(default) = &column.default {
         sql = format!("{sql} DEFAULT {default}");
     }
-    if column.pk_position.is_some() {
+    if inline_primary_key && column.pk_position.is_some() {
         sql.push_str(" PRIMARY KEY");
     }
     sql

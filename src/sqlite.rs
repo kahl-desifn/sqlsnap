@@ -72,6 +72,12 @@ fn read_table(connection: &Connection, name: &str) -> Result<Table> {
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?;
         for (index_name, unique) in listed {
+            // SQLite creates an implicit index for every UNIQUE and PRIMARY KEY
+            // constraint and gives it a reserved name; it cannot be created by
+            // hand and the constraint that owns it is already in the schema.
+            if index_name.starts_with("sqlite_autoindex_") {
+                continue;
+            }
             let mut column_statement =
                 connection.prepare("SELECT name FROM pragma_index_info(?1) ORDER BY seqno")?;
             let columns: Vec<String> = column_statement

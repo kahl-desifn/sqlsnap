@@ -3,11 +3,17 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test a_composite_primary_key_survives_a_rebuild ... ok
+test adding_a_not_null_column_without_a_default_fails_loudly ... ok
+test an_empty_schema_diffs_into_a_full_one ... ok
+test identifiers_with_spaces_and_keywords_round_trip ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 running 3 tests
 test a_changed_column_is_rebuilt_without_losing_rows ... ok
 test a_dropped_table_and_its_index_are_removed ... ok
 test applying_the_same_migration_twice_changes_nothing ... ok
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 running 2 tests
 test an_unknown_table_is_reported_not_guessed ... ok
 test seeded_rows_are_deterministic_and_contain_no_real_data ... ok

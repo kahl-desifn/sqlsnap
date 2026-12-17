@@ -1,0 +1,81 @@
+# sqlsnap
+
+Compare two database schemas, generate the SQL that closes the gap, and fill an empty database with
+anonymized rows. One binary, no server, no migration framework to adopt.
+
+```
+$ sqlsnap diff --from prod.db --to dev.db
+- table notes
++ column users.age INTEGER
++ table tags
+
+$ sqlsnap migrate --from prod.db --to dev.db --apply-to staging-copy.db
+applied 4 statements; schema now matches
+
+$ sqlsnap seed --db dev.db --table users --rows 100 --apply-to dev.db
+inserted 100 rows into users
+```
+
+`migrate --apply-to` applies the statements and then re-reads the schema: it exits non-zero if the
+result still differs from the target, so "the migration worked" is a checked fact, not a hope.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `sqlsnap dump --db FILE` | Print `CREATE TABLE` statements for every table, with its indexes |
+| `sqlsnap diff --from A --to B` | List added and dropped tables, columns and indexes, and changed columns |
+| `sqlsnap migrate --from A --to B` | Print the SQL that turns A into B (`--out FILE` to write it) |
+| `sqlsnap migrate ... --apply-to C` | Apply it to C and verify the schema now matches B |
+| `sqlsnap seed --db A --table T --rows N` | Print anonymized `INSERT`s for T (`--apply-to C` to run them) |
+
+`--seed N` on `seed` makes the data reproducible: the same seed and schema give the same rows.
+
+## How a migration is built
+
+```mermaid
+flowchart LR
+    A[database file] -->|PRAGMA table_info / index_list| M[schema model]
+    B[target file] -->|PRAGMA table_info / index_list| M2[schema model]
+    M --> D[diff]
+    M2 --> D
+    D --> R[SQL renderer]
+    R -->|ALTER TABLE ADD COLUMN| S[statements]
+    R -->|CREATE TABLE / DROP TABLE| S
+    R -->|rebuild: create, copy, drop, rename| S
+    S -->|--apply-to| V[apply and re-introspect]
+    V -->|still different| E[exit 2 with the remaining diff]
+```
+
+SQLite can add a column in place but cannot change one, so a changed or dropped column is applied by
+rebuilding the table: create it under `<name>__sqlsnap_new`, copy the surviving columns, drop the
+old table, rename. Rows are kept; the integration tests check that.
+
+## What the seeder does
+
+Values come from the column name and its declared type, never from the data: `email` becomes
+`user7.431@example.invalid`, `name` becomes `cedar-0007`, integers count rows, and dates are a fixed
+timestamp. The test suite asserts that a real address present in the source never appears in the
+output.
+
+## Limits
+
+- **SQLite only, so far.** Postgres introspection is the next step in this project; the schema model
+  and the diff already carry no SQLite specifics.
+- The seeder writes ids `1..n`, so seed an empty database or a table without a conflicting primary
+  key. Seeding a table that already holds rows fails on the key rather than silently skipping rows.
+- Foreign keys are not generated or ordered: a seeded child table can violate them.
+- Generated SQL covers tables, columns and indexes. Views, triggers and constraints beyond
+  `NOT NULL`, `DEFAULT` and `PRIMARY KEY` are not diffed yet.
+- `DEFAULT` values are copied as the database reports them, which is the same text on both sides.
+
+## Development
+
+```
+cargo test --all
+cargo clippy --all-targets --all-features -- -D warnings
+./scripts/e2e.sh
+```
+
+`docs/VERIFICATION.md` lists what has actually been run and what has not; raw output is in
+`docs/evidence/`. MIT licensed.

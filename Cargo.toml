@@ -1,0 +1,21 @@
+[package]
+name = "sqlsnap"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+description = "Schema diff, migration generator and anonymized seeder for SQLite and Postgres"
+license = "MIT"
+repository = "https://github.com/kahl-desifn/sqlsnap"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+thiserror = "2"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+[dev-dependencies]
+tempfile = "3"

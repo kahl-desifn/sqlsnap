@@ -1,0 +1,12 @@
+binary: sqlsnap 0.1.0
+ok 01  fixtures exist
+ok 02  dump lists the real tables
+ok 03  diff finds the added column
+ok 04  diff finds the dropped table
+ok 05  the generated migration applies and the schema matches
+ok 06  rows survive the migration
+ok 07  seeding fills an empty table with the requested rows
+ok 08  the seeded database holds no real addresses
+ok 09  a missing database is a clean failure
+----
+e2e: 9 checks, 0 failures

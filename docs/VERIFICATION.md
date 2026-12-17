@@ -18,8 +18,10 @@ Every claim here comes from a command run in this environment. Raw output is in 
 ## Not verified yet
 
 - **Postgres.** The backlog item covers SQLite and Postgres; only SQLite is implemented so far. This
-  machine does have a Postgres 14 install, so the next step is introspection over a local instance
-  plus applying a generated migration to it, not a guess at what Postgres would do.
+  machine has the Postgres 14 *client* tools only (`psql`, `pg_dump`, `pg_restore` and friends in
+  `/usr/lib/postgresql/14/bin`) with no `initdb`, `pg_ctl` or `postgres` binary, so no local server
+  can be started and no migration can be applied to one. Postgres support stays unimplemented until
+  it can be written and verified against a real server, rather than guessed at.
 - **Views, triggers, CHECK constraints, composite indexes with expressions.** Not read, so not
   diffed. `docs/VERIFICATION.md` will list them as covered only once a test shows it.
 - **Large schemas.** Everything here was measured on two- and three-table fixtures.

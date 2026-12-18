@@ -17,6 +17,7 @@ Every claim here comes from a command run in this environment. Raw output is in 
 | Identifiers with spaces and SQL keywords round-trip | `"order lines"`, `"select"`, `"group"` migrated and re-diffed | `tests/hardening.rs` |
 | An empty schema migrates into a full one, defaults included | empty file against a schema with `DEFAULT 'x'` and an index, applied then re-diffed | `tests/hardening.rs` |
 | Adding a `NOT NULL` column without a default fails loudly | SQLite refuses it; the test asserts an error that names the column, not a panic | `tests/hardening.rs` |
+| The published v0.1.0 Linux artifact works | downloaded `sqlsnap-x86_64-unknown-linux-musl.tar.gz` from the release, diffed two SQLite files, migrated one and verified, then seeded a copy | `docs/evidence/release.txt` |
 | A missing database fails cleanly with exit 2 | `sqlsnap diff` on a path that does not exist | `docs/evidence/e2e.txt` check 09 |
 
 ## Not verified yet

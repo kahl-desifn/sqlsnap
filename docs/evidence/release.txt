@@ -1,0 +1,15 @@
+=== the published v0.1.0 Linux artifact, downloaded and run ===
+asset: sqlsnap-x86_64-unknown-linux-musl.tar.gz (1532 KB)
+sqlsnap 0.1.0
+sqlsnap: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), static-pie linked, BuildID[sha1]=b3f03503096
+--- diff two real SQLite files ---
++ column users.age INTEGER
++ table tags
+--- migrate and verify against a copy ---
+applied 3 statements; schema now matches
+exit=0
+--- rows kept after the migration ---
+[(1, 'real@company.example', 'Real Person', None)]
+--- seed an empty copy ---
+inserted 3 rows into users
+[('user1.165@example.invalid',), ('user2.103@example.invalid',), ('user3.928@example.invalid',)]

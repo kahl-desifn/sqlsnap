@@ -31,6 +31,37 @@ result still differs from the target, so "the migration worked" is a checked fac
 
 `--seed N` on `seed` makes the data reproducible: the same seed and schema give the same rows.
 
+### Flags
+
+| Flag | Command | Meaning |
+| --- | --- | --- |
+| `--db FILE` | `dump`, `seed` | Database to read the schema from |
+| `--from FILE` | `diff`, `migrate` | The current schema |
+| `--to FILE` | `diff`, `migrate` | The schema you want |
+| `--out FILE` | `migrate` | Write the statements to a file instead of stdout |
+| `--apply-to FILE` | `migrate`, `seed` | Run the statements against this database |
+| `--table NAME` | `seed` | Table to fill |
+| `--rows N` | `seed` | How many rows (default 10) |
+| `--seed N` | `seed` | Generator seed; the same value reproduces the same rows (default 1) |
+
+Exit codes: `0` success, `2` any failure, including a migration whose result does not match the
+target. The message goes to stderr and names the statement that failed.
+
+### What is checked
+
+Nine end-to-end checks run against the release binary (`scripts/e2e.sh`) and fifteen tests cover the
+diff, the rebuild path, the seeder and the audit's edge cases (`cargo test --all`). Both lists, with what each one proves,
+are in `docs/VERIFICATION.md`; raw output is in `docs/evidence/`.
+
+## Install
+
+Download the archive for your platform from the
+[latest release](https://github.com/kahl-desifn/sqlsnap/releases/latest) and put the binary on your
+`PATH`. Linux builds are static musl binaries; Windows builds are `x86_64-pc-windows-msvc`. macOS
+builds are not published because the macOS runners for this repository are cancelled in the queue,
+so those artifacts could never be produced or tested. Build from source on a Mac with
+`cargo build --release`.
+
 ## Performance
 
 Measured on one vCPU (Xeon Platinum 8375C) against a schema of 200 tables, 4200 columns and 200
